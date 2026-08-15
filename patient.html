@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hospital - بوابة المريض</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #0dcaf0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --card-bg: #ffffff;
+            --text-main: #212529;
+            --text-secondary: #6c757d;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            color: var(--text-main);
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fff;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            top: 0; right: 0; bottom: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+        }
+        .sidebar .logo {
+            text-align: center; margin-bottom: 2rem;
+            font-size: 1.5rem; font-weight: 800; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .sidebar .logo i { font-size: 2rem; }
+        .sidebar .nav-links { list-style: none; flex: 1; overflow-y: auto; }
+        .sidebar .nav-links li { margin-bottom: 6px; }
+        .sidebar .nav-links a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 0.85rem 1rem; border-radius: 10px;
+            color: var(--text-secondary); text-decoration: none;
+            font-weight: 500; transition: var(--transition); cursor: pointer;
+        }
+        .sidebar .nav-links a:hover,
+        .sidebar .nav-links a.active { background: #eef4ff; color: var(--primary); }
+        .sidebar .nav-links a i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar .user-info {
+            padding: 1rem; background: var(--light); border-radius: 10px; text-align: center;
+        }
+        .sidebar .user-info .avatar { font-size: 2.2rem; }
+        .sidebar .user-info .name { font-weight: 700; margin-top: 5px; }
+        .sidebar .user-info .role { color: var(--text-secondary); font-size: 0.85rem; }
+        .main-content {
+            flex: 1; margin-right: var(--sidebar-width); min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .top-header {
+            height: var(--header-height); background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; position: sticky; top: 0; z-index: 500;
+        }
+        .top-header .page-title { font-size: 1.4rem; font-weight: 700; }
+        .top-header .header-actions { display: flex; align-items: center; gap: 1rem; }
+        .top-header .header-actions a {
+            color: var(--text-secondary); font-size: 1.2rem;
+            text-decoration: none; transition: color 0.2s;
+        }
+        .top-header .header-actions a:hover { color: var(--primary); }
+        .notification-badge { position: relative; }
+        .notification-badge .badge-dot {
+            position: absolute; top: -3px; left: -3px;
+            width: 10px; height: 10px; background: var(--danger);
+            border-radius: 50%; border: 2px solid #fff;
+        }
+        .content-area { padding: 2rem; flex: 1; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: #fff; border-radius: var(--border-radius);
+            padding: 1.5rem; box-shadow: var(--box-shadow); margin-bottom: 1.5rem;
+        }
+        .card h3 {
+            margin-bottom: 1rem; font-size: 1.2rem; font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card h3 i { color: var(--primary); }
+        .stats-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: #fff; border-radius: var(--border-radius);
+            padding: 1.5rem; box-shadow: var(--box-shadow); text-align: center;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: #eef4ff; color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; margin: 0 auto 1rem;
+        }
+        .stat-card h4 { font-size: 1.8rem; font-weight: 800; }
+        .stat-card p { color: var(--text-secondary); font-weight: 500; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { font-weight: 600; margin-bottom: 0.4rem; display: block; }
+        .form-control {
+            width: 100%; padding: 0.8rem 1rem;
+            border: 1px solid #ced4da; border-radius: 10px;
+            font-size: 1rem; font-family: inherit;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+        .btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 10px;
+            padding: 0.8rem 1.5rem; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: background 0.2s; font-family: inherit;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-outline {
+            background: transparent; border: 1px solid var(--primary); color: var(--primary);
+        }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: right; border-bottom: 1px solid #eee; }
+        th { font-weight: 700; color: var(--text-secondary); background: var(--light); }
+        td { font-weight: 500; }
+        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-confirmed { background: #d1e7dd; color: #0f5132; }
+        .status-pending { background: #fff3cd; color: #664d03; }
+        .status-cancelled { background: #f8d7da; color: #842029; }
+        .status-completed { background: #d1e7dd; color: #0f5132; }
+        .qr-container { text-align: center; padding: 2rem; background: #fff; border-radius: var(--border-radius); box-shadow: var(--box-shadow); }
+        .qr-placeholder {
+            width: 200px; height: 200px; margin: 0 auto 1rem;
+            background: #f0f2f5; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 4rem; color: var(--text-secondary);
+        }
+        .qr-info { margin-top: 1rem; color: var(--text-secondary); }
+        .notification-list { list-style: none; }
+        .notification-item {
+            padding: 1rem; border-bottom: 1px solid #eee;
+            display: flex; align-items: center; gap: 1rem;
+        }
+        .notification-icon {
+            width: 40px; height: 40px; background: #eef4ff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary); font-size: 1.2rem;
+        }
+        .mobile-toggle {
+            background: none; border: none; font-size: 1.5rem;
+            cursor: pointer; color: var(--text-secondary);
+        }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; }
+            .mobile-toggle { display: block; }
+        }
+        @media (min-width: 993px) {
+            .mobile-toggle { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="logo"><i class="fas fa-hospital"></i> Smart Hospital</div>
+        <ul class="nav-links">
+            <li data-roles="patient"><a class="nav-link active" data-section="dashboard"><i class="fas fa-home"></i> الرئيسية</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="book"><i class="fas fa-calendar-plus"></i> حجز موعد</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="appointments"><i class="fas fa-calendar-alt"></i> مواعيدي</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="medical"><i class="fas fa-file-medical"></i> ملفي الطبي</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="lab"><i class="fas fa-flask"></i> التحاليل</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="prescriptions"><i class="fas fa-prescription"></i> الوصفات الطبية</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="qr"><i class="fas fa-qrcode"></i> QR Code</a></li>
+            <li data-roles="patient"><a class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> الإشعارات</a></li>
+            <li data-roles="patient,doctor,admin,lab,pharmacy"><a href="black-white.html"><i class="fas fa-adjust"></i> الوضع الأبيض والأسود</a></li>
+            <li data-roles="patient,doctor,admin,lab,pharmacy"><a href="index.html"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a></li>
+        </ul>
+        <div class="user-info">
+            <div class="avatar">👤</div>
+            <div class="name" id="sidebarName">سارة أحمد</div>
+            <div class="role" id="sidebarRole">مريضة</div>
+        </div>
+    </aside>
+    <div class="main-content">
+        <header class="top-header">
+            <div style="display:flex;align-items:center;gap:1rem;">
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1 class="page-title">بوابة المريض</h1>
+            </div>
+            <div class="header-actions">
+                <a href="settings.html" title="الإعدادات"><i class="fas fa-cog"></i></a>
+                <a href="#" class="notification-badge" title="الإشعارات"><i class="fas fa-bell"></i><span class="badge-dot"></span></a>
+                <a href="index.html" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+        <div class="content-area">
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <div class="stats-row">
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><h4>3</h4><p>مواعيد قادمة</p></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-file-medical"></i></div><h4>5</h4><p>تقارير طبية</p></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-flask"></i></div><h4>2</h4><p>تحاليل حديثة</p></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-prescription"></i></div><h4>1</h4><p>وصفة نشطة</p></div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-clock"></i> أحدث المواعيد</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>الطبيب</th><th>القسم</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th></tr></thead>
+                            <tbody>
+                                <tr><td>د. خالد</td><td>قلبية</td><td>2026-08-15</td><td>10:00 صباحًا</td><td><span class="status-badge status-confirmed">مؤكد</span></td></tr>
+                                <tr><td>د. ليلى</td><td>جلدية</td><td>2026-08-18</td><td>12:30 مساءً</td><td><span class="status-badge status-pending">قيد الانتظار</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Book Appointment Section -->
+            <div class="section" id="book">
+                <div class="card">
+                    <h3><i class="fas fa-calendar-plus"></i> حجز موعد جديد</h3>
+                    <form id="bookingForm" onsubmit="return false;">
+                        <div class="form-group">
+                            <label for="department">القسم</label>
+                            <select class="form-control" id="department" required>
+                                <option value="">اختر القسم</option>
+                                <option>قلبية</option><option>جلدية</option><option>عظام</option>
+                                <option>باطنية</option><option>أطفال</option><option>نسائية</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="doctor">الطبيب</label>
+                            <select class="form-control" id="doctor" required>
+                                <option value="">اختر الطبيب</option>
+                                <option>د. خالد</option><option>د. ليلى</option><option>د. عمر</option><option>د. نور</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">التاريخ</label>
+                            <input type="date" class="form-control" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">الوقت</label>
+                            <input type="time" class="form-control" id="time" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">ملاحظات (اختياري)</label>
+                            <textarea class="form-control" id="notes" rows="3" placeholder="أي أعراض أو تفاصيل إضافية"></textarea>
+                        </div>
+                        <button class="btn" onclick="bookAppointment()">تأكيد الحجز</button>
+                    </form>
+                </div>
+            </div>
+            <!-- My Appointments Section -->
+            <div class="section" id="appointments">
+                <div class="card">
+                    <h3><i class="fas fa-calendar-alt"></i> مواعيدي القادمة</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>الطبيب</th><th>القسم</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>إجراء</th></tr></thead>
+                            <tbody>
+                                <tr><td>د. خالد</td><td>قلبية</td><td>2026-08-15</td><td>10:00 صباحًا</td><td><span class="status-badge status-confirmed">مؤكد</span></td><td><button class="btn btn-outline btn-sm" onclick="this.closest('tr').remove()">إلغاء</button></td></tr>
+                                <tr><td>د. ليلى</td><td>جلدية</td><td>2026-08-18</td><td>12:30 مساءً</td><td><span class="status-badge status-pending">قيد الانتظار</span></td><td><button class="btn btn-outline btn-sm" onclick="this.closest('tr').remove()">إلغاء</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> المواعيد السابقة</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>الطبيب</th><th>القسم</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+                            <tbody>
+                                <tr><td>د. نور</td><td>باطنية</td><td>2026-07-28</td><td><span class="status-badge status-completed">مكتمل</span></td></tr>
+                                <tr><td>د. خالد</td><td>قلبية</td><td>2026-06-15</td><td><span class="status-badge status-completed">مكتمل</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Medical File Section -->
+            <div class="section" id="medical">
+                <div class="card">
+                    <h3><i class="fas fa-file-medical"></i> الملف الطبي</h3>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+                        <div><strong>فصيلة الدم:</strong> O+</div>
+                        <div><strong>الطول:</strong> 165 سم</div>
+                        <div><strong>الوزن:</strong> 60 كجم</div>
+                        <div><strong>الحساسية:</strong> لا يوجد</div>
+                        <div><strong>الأمراض المزمنة:</strong> لا يوجد</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> السجل الطبي</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>التاريخ</th><th>الطبيب</th><th>التشخيص</th><th>العلاج</th></tr></thead>
+                            <tbody>
+                                <tr><td>2026-07-28</td><td>د. نور</td><td>نقص فيتامين د</td><td>مكملات غذائية</td></tr>
+                                <tr><td>2026-06-15</td><td>د. خالد</td><td>ارتفاع ضغط طفيف</td><td>نظام غذائي ورياضة</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Lab Results Section -->
+            <div class="section" id="lab">
+                <div class="card">
+                    <h3><i class="fas fa-flask"></i> نتائج التحاليل</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>التحليل</th><th>التاريخ</th><th>النتيجة</th><th>الملف</th></tr></thead>
+                            <tbody>
+                                <tr><td>صورة دم كاملة</td><td>2026-08-01</td><td><span class="status-badge status-completed">طبيعي</span></td><td><button class="btn btn-outline btn-sm">عرض</button></td></tr>
+                                <tr><td>فيتامين د</td><td>2026-07-28</td><td><span class="status-badge status-pending">منخفض</span></td><td><button class="btn btn-outline btn-sm">عرض</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Prescriptions Section -->
+            <div class="section" id="prescriptions">
+                <div class="card">
+                    <h3><i class="fas fa-prescription"></i> الوصفات الطبية</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>الوصفة</th><th>الطبيب</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+                            <tbody>
+                                <tr><td>فيتامين د 1000 وحدة</td><td>د. نور</td><td>2026-07-28</td><td><span class="status-badge status-confirmed">نشطة</span></td></tr>
+                                <tr><td>باراسيتامول 500</td><td>د. خالد</td><td>2026-06-15</td><td><span class="status-badge status-completed">منتهية</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- QR Code Section -->
+            <div class="section" id="qr">
+                <div class="qr-container">
+                    <h3><i class="fas fa-qrcode"></i> رمز المريض</h3>
+                    <div class="qr-placeholder"><i class="fas fa-qrcode"></i></div>
+                    <p class="qr-info">امسح الرمز للوصول إلى ملفك الطبي بسرعة</p>
+                    <p><strong>رقم الملف:</strong> 2026-0451</p>
+                </div>
+            </div>
+            <!-- Notifications Section -->
+            <div class="section" id="notifications">
+                <div class="card">
+                    <h3><i class="fas fa-bell"></i> الإشعارات</h3>
+                    <ul class="notification-list">
+                        <li class="notification-item">
+                            <div class="notification-icon"><i class="fas fa-calendar-check"></i></div>
+                            <div class="notification-text"><p>تم تأكيد موعدك مع د. خالد بتاريخ 15 أغسطس</p><span class="notification-time">منذ ساعة</span></div>
+                        </li>
+                        <li class="notification-item">
+                            <div class="notification-icon"><i class="fas fa-flask"></i></div>
+                            <div class="notification-text"><p>نتيجة تحليل فيتامين د جاهزة للعرض</p><span class="notification-time">منذ يومين</span></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function checkAccess(allowedRoles) {
+            const userData = localStorage.getItem('smartHospitalUser');
+            if (!userData) {
+                window.location.href = 'index.html';
+                return false;
+            }
+            try {
+                const user = JSON.parse(userData);
+                if (!user.role || !allowedRoles.includes(user.role)) {
+                    alert('غير مصرح لك بالدخول إلى هذه الصفحة');
+                    window.location.href = 'index.html';
+                    return false;
+                }
+                document.getElementById('sidebarName').textContent = user.fullName || user.username;
+                document.getElementById('sidebarRole').textContent = user.role === 'patient' ? 'مريض' : 'مريضة';
+                return true;
+            } catch (e) {
+                window.location.href = 'index.html';
+                return false;
+            }
+        }
+
+        function setupNavigation(userRole) {
+            const items = document.querySelectorAll('.sidebar .nav-links li[data-roles]');
+            items.forEach(item => {
+                const roles = item.dataset.roles.split(',');
+                if (!roles.includes(userRole)) {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAccess(['patient'])) return;
+            const userData = localStorage.getItem('smartHospitalUser');
+            const user = JSON.parse(userData);
+            setupNavigation(user.role);
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.section');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetSection = this.dataset.section;
+                navLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                sections.forEach(section => section.classList.remove('active'));
+                document.getElementById(targetSection).classList.add('active');
+                document.getElementById('sidebar').classList.remove('open');
+            });
+        });
+
+        function bookAppointment() {
+            const dept = document.getElementById('department').value;
+            const doctor = document.getElementById('doctor').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            if (!dept || !doctor || !date || !time) {
+                alert('الرجاء ملء جميع الحقول المطلوبة');
+                return;
+            }
+            const table = document.querySelector('#appointments .table-responsive table tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${doctor}</td>
+                <td>${dept}</td>
+                <td>${date}</td>
+                <td>${time}</td>
+                <td><span class="status-badge status-confirmed">مؤكد</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="this.closest('tr').remove()">إلغاء</button></td>
+            `;
+            table.appendChild(newRow);
+            const upcomingCount = document.querySelector('#dashboard .stat-card h4');
+            if (upcomingCount) {
+                upcomingCount.textContent = parseInt(upcomingCount.textContent) + 1;
+            }
+            alert('تم حجز الموعد بنجاح!');
+            document.getElementById('bookingForm').reset();
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-section="appointments"]').classList.add('active');
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById('appointments').classList.add('active');
+        }
+    </script>
+</body>
+</html>

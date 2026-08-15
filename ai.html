@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hospital - المساعد الطبي الذكي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #0dcaf0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --card-bg: #ffffff;
+            --text-main: #212529;
+            --text-secondary: #6c757d;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            color: var(--text-main);
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fff;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            top: 0; right: 0; bottom: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+        }
+        .sidebar .logo {
+            text-align: center; margin-bottom: 2rem;
+            font-size: 1.5rem; font-weight: 800; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .sidebar .logo i { font-size: 2rem; }
+        .sidebar .nav-links { list-style: none; flex: 1; overflow-y: auto; }
+        .sidebar .nav-links li { margin-bottom: 6px; }
+        .sidebar .nav-links a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 0.85rem 1rem; border-radius: 10px;
+            color: var(--text-secondary); text-decoration: none;
+            font-weight: 500; transition: var(--transition); cursor: pointer;
+        }
+        .sidebar .nav-links a:hover,
+        .sidebar .nav-links a.active { background: #eef4ff; color: var(--primary); }
+        .sidebar .nav-links a i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .sidebar .user-info {
+            padding: 1rem; background: var(--light); border-radius: 10px; text-align: center;
+        }
+        .sidebar .user-info .avatar { font-size: 2.2rem; }
+        .sidebar .user-info .name { font-weight: 700; margin-top: 5px; }
+        .sidebar .user-info .role { color: var(--text-secondary); font-size: 0.85rem; }
+        .main-content {
+            flex: 1; margin-right: var(--sidebar-width); min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .top-header {
+            height: var(--header-height); background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; position: sticky; top: 0; z-index: 500;
+        }
+        .top-header .page-title { font-size: 1.4rem; font-weight: 700; }
+        .top-header .header-actions { display: flex; align-items: center; gap: 1rem; }
+        .top-header .header-actions a {
+            color: var(--text-secondary); font-size: 1.2rem;
+            text-decoration: none; transition: color 0.2s;
+        }
+        .top-header .header-actions a:hover { color: var(--primary); }
+        .content-area { padding: 2rem; flex: 1; display: flex; justify-content: center; }
+        .ai-container { width: 100%; max-width: 800px; }
+        .ai-card {
+            background: #fff; border-radius: var(--border-radius);
+            padding: 2rem; box-shadow: var(--box-shadow); margin-bottom: 1.5rem;
+        }
+        .ai-card h2 {
+            margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;
+            color: var(--primary);
+        }
+        .ai-card h2 i { font-size: 2rem; }
+        .disclaimer {
+            background: #fff8e5; border-right: 4px solid var(--warning);
+            padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;
+            font-size: 0.9rem; color: #664d03;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .disclaimer i { font-size: 1.5rem; color: var(--warning); }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { font-weight: 600; margin-bottom: 0.4rem; display: block; }
+        .form-control {
+            width: 100%; padding: 0.8rem 1rem;
+            border: 1px solid #ced4da; border-radius: 10px;
+            font-size: 1rem; font-family: inherit; transition: border-color 0.2s;
+            resize: vertical; min-height: 120px;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+        .btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 10px;
+            padding: 0.8rem 1.5rem; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: background 0.2s; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { background: #6c757d; cursor: not-allowed; }
+        .examples { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; }
+        .example-btn {
+            background: #eef4ff; color: var(--primary); border: 1px solid #cfe2ff;
+            border-radius: 20px; padding: 0.4rem 1rem; font-size: 0.85rem;
+            cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .example-btn:hover { background: #d9e9ff; border-color: var(--primary); }
+        .result-box {
+            background: #f8f9fa; border-radius: 12px; padding: 1.5rem;
+            margin-top: 1.5rem; display: none; animation: fadeIn 0.5s ease;
+        }
+        .result-box.show { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-title { font-weight: 700; color: var(--primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px; }
+        .result-content { line-height: 1.8; }
+        .result-content ul { list-style: none; padding-right: 0; }
+        .result-content li { padding: 0.3rem 0; border-bottom: 1px solid #e9ecef; }
+        .spinner {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,0.3); border-radius: 50%;
+            border-top-color: #fff; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .mobile-toggle {
+            background: none; border: none; font-size: 1.5rem;
+            cursor: pointer; color: var(--text-secondary);
+        }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; }
+            .mobile-toggle { display: block; }
+        }
+        @media (min-width: 993px) {
+            .mobile-toggle { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="logo"><i class="fas fa-hospital"></i> Smart Hospital</div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+            <li><a href="patient.html"><i class="fas fa-user"></i> المريض</a></li>
+            <li><a href="doctor.html"><i class="fas fa-user-md"></i> الطبيب</a></li>
+            <li><a href="admin.html"><i class="fas fa-user-shield"></i> الإدارة</a></li>
+            <li><a href="lab.html"><i class="fas fa-flask"></i> المعمل</a></li>
+            <li><a href="pharmacy.html"><i class="fas fa-pills"></i> الصيدلية</a></li>
+            <li><a href="ai.html" class="active"><i class="fas fa-robot"></i> المساعد الطبي</a></li>
+            <li><a href="emergency.html"><i class="fas fa-ambulance"></i> الطوارئ</a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> الإعدادات</a></li>
+            <li><a href="black-white.html"><i class="fas fa-adjust"></i> الوضع الأبيض والأسود</a></li>
+            <li><a href="index.html"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a></li>
+        </ul>
+        <div class="user-info">
+            <div class="avatar">🤖</div>
+            <div class="name">مساعد ذكي</div>
+            <div class="role">نسخة تجريبية</div>
+        </div>
+    </aside>
+    <div class="main-content">
+        <header class="top-header">
+            <div style="display:flex;align-items:center;gap:1rem;">
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1 class="page-title">المساعد الطبي الذكي</h1>
+            </div>
+            <div class="header-actions">
+                <a href="settings.html" title="الإعدادات"><i class="fas fa-cog"></i></a>
+                <a href="index.html" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </header>
+        <div class="content-area">
+            <div class="ai-container">
+                <div class="ai-card">
+                    <h2><i class="fas fa-robot"></i> كيف يمكنني مساعدتك؟</h2>
+                    <div class="disclaimer">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span><strong>تنبيه هام:</strong> هذا المساعد يقدم معلومات أولية فقط ولا يغني عن الاستشارة الطبية المتخصصة. في حالة الطوارئ، يرجى التوجه إلى أقرب مستشفى أو الاتصال بالإسعاف.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="symptoms">صف الأعراض التي تشعر بها</label>
+                        <textarea class="form-control" id="symptoms" placeholder="مثال: أعاني من صداع شديد في الجبهة مع ارتفاع في درجة الحرارة منذ يومين..."></textarea>
+                    </div>
+                    <div class="examples">
+                        <span style="font-weight:600;color:var(--text-secondary);">أمثلة سريعة:</span>
+                        <button class="example-btn" onclick="fillExample('صداع مستمر مع غثيان وحساسية للضوء')">صداع وغثيان</button>
+                        <button class="example-btn" onclick="fillExample('سعال جاف وارتفاع في درجة الحرارة وآلام في الجسم')">سعال وحمى</button>
+                        <button class="example-btn" onclick="fillExample('ألم في المعدة وحرقة وانتفاخ بعد الأكل')">ألم معدة</button>
+                    </div>
+                    <button class="btn" id="analyzeBtn" onclick="analyzeSymptoms()">
+                        <i class="fas fa-stethoscope"></i> تحليل الأعراض
+                    </button>
+                    <div class="result-box" id="resultBox">
+                        <div class="result-title"><i class="fas fa-clipboard-list"></i> النتائج الأولية</div>
+                        <div class="result-content" id="resultContent"></div>
+                        <div style="margin-top:1rem;font-size:0.8rem;color:var(--text-secondary);border-top:1px solid #e9ecef;padding-top:1rem;">
+                            <i class="fas fa-info-circle"></i> هذه النتائج افتراضية ولا تشكل تشخيصاً طبياً. يرجى مراجعة الطبيب.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        function fillExample(text) {
+            document.getElementById('symptoms').value = text;
+        }
+        function analyzeSymptoms() {
+            const symptoms = document.getElementById('symptoms').value.trim();
+            if (!symptoms) {
+                alert('الرجاء إدخال وصف للأعراض أولاً');
+                return;
+            }
+            const btn = document.getElementById('analyzeBtn');
+            const resultBox = document.getElementById('resultBox');
+            const resultContent = document.getElementById('resultContent');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> جاري التحليل...';
+            resultBox.classList.remove('show');
+            setTimeout(() => {
+                let response = '';
+                if (symptoms.includes('صداع') || symptoms.includes('رأس')) {
+                    response = '<strong>الاحتمالات الأولية:</strong><ul><li>صداع التوتر</li><li>الصداع النصفي</li></ul><strong>نصائح:</strong><ul><li>الراحة وشرب الماء</li></ul>';
+                } else if (symptoms.includes('سعال') || symptoms.includes('حمى') || symptoms.includes('حرارة')) {
+                    response = '<strong>الاحتمالات الأولية:</strong><ul><li>نزلة برد</li><li>إنفلونزا</li></ul><strong>نصائح:</strong><ul><li>الراحة وشرب السوائل</li></ul>';
+                } else if (symptoms.includes('معدة') || symptoms.includes('بطن') || symptoms.includes('حرقة')) {
+                    response = '<strong>الاحتمالات الأولية:</strong><ul><li>عسر الهضم</li><li>التهاب المعدة</li></ul><strong>نصائح:</strong><ul><li>وجبات صغيرة وتجنب الدسم</li></ul>';
+                } else {
+                    response = '<strong>لم يتم التعرف على نمط محدد.</strong><br>يرجى وصف الأعراض بدقة أكبر.';
+                }
+                resultContent.innerHTML = response;
+                resultBox.classList.add('show');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-stethoscope"></i> تحليل الأعراض';
+            }, 1500);
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const userData = localStorage.getItem('smartHospitalUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const nameElement = document.querySelector('.user-info .name');
+                const roleElement = document.querySelector('.user-info .role');
+                if (nameElement) nameElement.textContent = user.username || 'زائر';
+                if (roleElement) roleElement.textContent = user.role === 'patient' ? 'مريض' : 'مستخدم';
+            }
+        });
+    </script>
+</body>
+</html>

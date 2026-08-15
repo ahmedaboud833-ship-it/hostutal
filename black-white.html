@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hospital - الوضع الأبيض والأسود</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --text-main: #212529;
+            --text-secondary: #6c757d;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            transition: filter 0.3s;
+        }
+        body.grayscale { filter: grayscale(100%); }
+        .card {
+            background: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        .card h1 { font-size: 2rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem; }
+        .card p { color: var(--text-secondary); margin-bottom: 2rem; }
+        .toggle-btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 10px;
+            padding: 1rem 2rem; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+            transition: background 0.2s; font-family: inherit; margin-bottom: 1.5rem;
+        }
+        .toggle-btn:hover { background: var(--primary-dark); }
+        .status { font-weight: 600; margin-top: 1rem; }
+        .back-link { display: inline-block; margin-top: 1rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1><i class="fas fa-adjust"></i> الوضع الأبيض والأسود</h1>
+        <p>تفعيل وضع التباين العالي (أبيض وأسود) لتحسين الرؤية.</p>
+        <button class="toggle-btn" id="toggleBtn" onclick="toggleGrayscale()">
+            <i class="fas fa-toggle-off"></i> تفعيل الوضع
+        </button>
+        <div class="status" id="statusText">الوضع الحالي: ملون</div>
+        <a href="dashboard.html" class="back-link"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
+    </div>
+    <script>
+        function toggleGrayscale() {
+            const body = document.body;
+            const btn = document.getElementById('toggleBtn');
+            const status = document.getElementById('statusText');
+            body.classList.toggle('grayscale');
+            const isGrayscale = body.classList.contains('grayscale');
+            if (isGrayscale) {
+                btn.innerHTML = '<i class="fas fa-toggle-on"></i> إيقاف الوضع';
+                status.textContent = 'الوضع الحالي: أبيض وأسود';
+                localStorage.setItem('grayscale', 'true');
+            } else {
+                btn.innerHTML = '<i class="fas fa-toggle-off"></i> تفعيل الوضع';
+                status.textContent = 'الوضع الحالي: ملون';
+                localStorage.setItem('grayscale', 'false');
+            }
+        }
+        window.onload = function() {
+            const saved = localStorage.getItem('grayscale');
+            if (saved === 'true') {
+                document.body.classList.add('grayscale');
+                document.getElementById('toggleBtn').innerHTML = '<i class="fas fa-toggle-on"></i> إيقاف الوضع';
+                document.getElementById('statusText').textContent = 'الوضع الحالي: أبيض وأسود';
+            }
+        };
+    </script>
+</body>
+</html>

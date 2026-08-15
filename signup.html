@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hospital - إنشاء حساب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --text-main: #212529;
+            --text-secondary: #6c757d;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e6f7ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .signup-card {
+            background: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem 2rem;
+        }
+        .signup-header { text-align: center; margin-bottom: 2rem; }
+        .signup-header .logo { font-size: 3rem; margin-bottom: 0.5rem; }
+        .signup-header h1 { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 0.25rem; }
+        .signup-header p { color: var(--text-secondary); font-weight: 500; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { font-weight: 600; margin-bottom: 0.4rem; display: block; }
+        .input-group { position: relative; }
+        .input-group i { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--text-secondary); }
+        .form-control {
+            width: 100%; padding: 0.8rem 2.5rem 0.8rem 1rem;
+            border: 1px solid #ced4da; border-radius: 10px;
+            font-size: 1rem; font-family: inherit; transition: border-color 0.2s;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+        .btn-signup {
+            background: var(--primary); color: #fff; border: none; border-radius: 10px;
+            padding: 0.9rem; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            width: 100%; transition: background 0.2s; font-family: inherit; margin-top: 0.5rem;
+        }
+        .btn-signup:hover { background: var(--primary-dark); }
+        .login-link { text-align: center; margin-top: 1.5rem; color: var(--text-secondary); }
+        .login-link a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        
+        /* إضافة ستايل لصندوق التنبيهات */
+        .alert {
+            background: #f8d7da; color: #842029; padding: 0.75rem 1rem;
+            border-radius: 8px; margin-bottom: 1rem; display: none;
+            font-size: 0.9rem; font-weight: 500;
+        }
+        .alert-success { background: #d1e7dd; color: #0f5132; }
+        
+        @media (max-width: 480px) {
+            .signup-card { padding: 1.5rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-card">
+        <div class="signup-header">
+            <span class="logo">🏥</span>
+            <h1>Smart Hospital</h1>
+            <p>إنشاء حساب جديد</p>
+        </div>
+        
+        <!-- صندوق التنبيهات -->
+        <div class="alert" id="alertBox">
+            <i class="fas fa-exclamation-circle"></i> <span id="alertMessage"></span>
+        </div>
+
+        <form id="signupForm">
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" class="form-control" id="fullName" placeholder="أدخل اسمك الكامل" required></div>
+            </div>
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" class="form-control" id="email" placeholder="example@email.com" required></div>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" class="form-control" id="password" placeholder="كلمة المرور" required></div>
+            </div>
+            <div class="form-group">
+                <label>تأكيد كلمة المرور</label>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" class="form-control" id="confirmPassword" placeholder="تأكيد كلمة المرور" required></div>
+            </div>
+            <div class="form-group">
+                <label>نوع الحساب</label>
+                <select class="form-control" id="role">
+                    <option value="patient">مريض</option>
+                    <option value="doctor">طبيب</option>
+                    <option value="admin">إدارة</option>
+                    <option value="lab">معمل</option>
+                    <option value="pharmacy">صيدلية</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-signup" id="signupBtn"><i class="fas fa-user-plus"></i> إنشاء الحساب</button>
+        </form>
+        <div class="login-link">
+            لديك حساب بالفعل؟ <a href="index.html">تسجيل الدخول</a>
+        </div>
+    </div>
+    
+    <script>
+        // رابط الـ API الصحيح
+        const API_URL = 'https://script.google.com/macros/s/AKfycby26L9kpg6t_Hs04SUiJQCUO4zELBgleK3IwT8Vknf0x8wTjaNlnSLhn2keY6GbTHER/exec';
+        
+        const signupForm = document.getElementById('signupForm');
+        const alertBox = document.getElementById('alertBox');
+        const alertMessage = document.getElementById('alertMessage');
+        const signupBtn = document.getElementById('signupBtn');
+
+        signupForm.addEventListener('submit', async function(e) {
+            e.preventDefault(); // منع إعادة تحميل الصفحة
+            
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const role = document.getElementById('role').value;
+
+            // التحقق من صحة البيانات محلياً
+            if (!fullName || !email || !password || !confirm) {
+                showAlert('الرجاء ملء جميع الحقول', false);
+                return;
+            }
+            if (password !== confirm) {
+                showAlert('كلمة المرور غير متطابقة', false);
+                return;
+            }
+
+            // تغيير شكل الزر أثناء التحميل
+            const originalBtnText = signupBtn.innerHTML;
+            signupBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء الحساب...';
+            signupBtn.disabled = true;
+
+            try {
+                // إرسال البيانات لجوجل شيت باستخدام fetch
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        action: 'register',
+                        username: email, // نستخدم الإيميل كاسم مستخدم (username) ليتوافق مع كود جوجل
+                        password: password,
+                        fullName: fullName,
+                        email: email,
+                        role: role
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // نجاح إنشاء الحساب
+                    showAlert('تم إنشاء الحساب بنجاح! سيتم تحويلك لصفحة تسجيل الدخول...', true);
+                    
+                    // توجيه لصفحة تسجيل الدخول بعد ثانيتين
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    // فشل إنشاء الحساب (مثلاً الإيميل مسجل مسبقاً)
+                    showAlert(result.message, false);
+                    resetBtn(originalBtnText);
+                }
+            } catch (error) {
+                // خطأ في الاتصال
+                showAlert('حدث خطأ في الاتصال بالخادم، يرجى المحاولة مرة أخرى.', false);
+                console.error('Signup Error:', error);
+                resetBtn(originalBtnText);
+            }
+        });
+
+        // دوال مساعدة لإظهار التنبيهات وإعادة الزر لحالته
+        function showAlert(msg, isSuccess) {
+            alertBox.style.display = 'block';
+            alertMessage.textContent = msg;
+            if (isSuccess) {
+                alertBox.classList.add('alert-success');
+                alertBox.classList.remove('alert-danger');
+            } else {
+                alertBox.classList.remove('alert-success');
+                alertBox.classList.add('alert-danger');
+            }
+        }
+
+        function resetBtn(originalText) {
+            signupBtn.innerHTML = originalText;
+            signupBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>
